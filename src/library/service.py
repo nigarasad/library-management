@@ -193,6 +193,10 @@ class LibraryService:
         with self.repo.transaction():
             if copy["status"] == CopyStatus.ON_LOAN:
                 self._close_loan(self._open_loan(copy_id), today)
+            # A member waiting to collect this copy goes back to the queue.
+            self.repo.run(
+                "UPDATE reservation SET status = 'WAITING', copy_id = NULL, expires_on = NULL"
+                " WHERE copy_id = ? AND status = 'READY'", copy_id)
             self._set_status(copy_id, CopyStatus.LOST)
 
     def mark_found(self, copy_id: int, today: date) -> None:
