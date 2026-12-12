@@ -46,7 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     cmd("add-book", ("isbn", str), ("title", str), ("author", str)).add_argument(
         "--copies", type=int, default=1)
     cmd("add-copy", ("isbn", str))
-    cmd("add-member", ("name", str), ("email", str))
+    cmd("add-member", ("name", str), ("email", str)).add_argument("--type", default="STANDARD")
+    cmd("set-type", ("member_id", int), ("type", str))
     cmd("search", ("text", str))
     cmd("borrow", ("member_id", int), ("copy_id", int))
     for name in ("return", "renew", "lost", "found", "withdraw"):
@@ -67,7 +68,10 @@ def execute(lib: LibraryService, a: argparse.Namespace, today: date) -> str:
     if c == "add-copy":
         return f"Added copy {lib.add_copy(a.isbn, today)}"
     if c == "add-member":
-        return f"Member number: {lib.register_member(a.name, a.email)}"
+        return f"Member number: {lib.register_member(a.name, a.email, a.type)}"
+    if c == "set-type":
+        lib.set_member_type(a.member_id, a.type)
+        return "Member type changed"
     if c == "search":
         lib.expire_holds(today)
         rows = lib.search(a.text)
