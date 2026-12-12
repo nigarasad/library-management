@@ -205,3 +205,13 @@ def test_reserve_title_with_no_usable_copy(shelf):
     check("TC-60", "FR-11", "Equivalence partitioning", "reserve title whose only copy is withdrawn",
           "rejected: the library has no copy of this title in circulation",
           outcome(lambda: shelf.reserve(2, "111", day(0))))
+
+
+def test_held_copy_can_be_reported_lost(shelf):
+    shelf.borrow(1, 1, day(0))
+    shelf.reserve(2, "111", day(0))
+    shelf.return_copy(1, day(1))
+    result = outcome(lambda: shelf.mark_lost(1, day(2)))
+    waiting = shelf.repo.one("SELECT status FROM reservation WHERE member_id = 2")[0]
+    check("TC-69", "FR-17", "State transition testing", "held copy marked lost; reservation status",
+          "accepted WAITING", f"{result} {waiting}")
