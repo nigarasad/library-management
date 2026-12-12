@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS copy (
 CREATE TABLE IF NOT EXISTS member (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE COLLATE NOCASE
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    type TEXT NOT NULL DEFAULT 'STANDARD' CHECK (type IN ('STANDARD','STUDENT'))
 );
 CREATE TABLE IF NOT EXISTS loan (
     id INTEGER PRIMARY KEY,
@@ -52,6 +53,16 @@ class Repository:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Add columns that older database files do not have (CR-01)."""
+        columns = [row["name"] for row in self.db.execute("PRAGMA table_info(member)")]
+        if "type" not in columns:
+            self.db.execute(
+                "ALTER TABLE member ADD COLUMN type TEXT NOT NULL DEFAULT 'STANDARD'"
+                " CHECK (type IN ('STANDARD','STUDENT'))")
+            self.db.commit()
 
     def one(self, sql: str, *args):
         return self.db.execute(sql, args).fetchone()

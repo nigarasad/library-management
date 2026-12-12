@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 
 from .errors import LibraryError
-from .policy import LoanPolicy
+from .policy import POLICIES, LoanPolicy, MemberType
 from .repository import Repository
 from .states import CopyStatus, check_transition
 
@@ -33,14 +33,22 @@ class LibraryService:
             self._offer_to_queue(copy_id, today)
             return copy_id
 
-    def register_member(self, name: str, email: str) -> int:
+    def register_member(self, name: str, email: str, type: str = "STANDARD") -> int:
         name, email = name.strip(), email.strip()
+        member_type = self._member_type(type)
         if not name or "@" not in email:
             raise LibraryError("a name and a valid e-mail are required")
         if self.repo.one("SELECT 1 FROM member WHERE email = ?", email):
             raise LibraryError("this e-mail is already registered")
         with self.repo.transaction():
-            return self.repo.run("INSERT INTO member(name, email) VALUES (?, ?)", name, email)
+            return self.repo.run("INSERT INTO member(name, email, type) VALUES (?, ?, ?)",
+                                 name, email, member_type.value)
+
+    def set_member_type(self, member_id: int, type: str) -> None:
+        member_type = self._member_type(type)
+        self._member(member_id)
+        with self.repo.transaction():
+            self.repo.run("UPDATE member SET type = ? WHERE id = ?", member_type.value, member_id)
 
     def search(self, text: str) -> list[dict]:
         escaped = text.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -64,8 +72,9 @@ class LibraryService:
         self._check_not_blocked(member_id)
         open_loans = self.repo.one(
             "SELECT COUNT(*) FROM loan WHERE member_id = ? AND returned_on IS NULL", member_id)[0]
-        if open_loans >= self.policy.max_loans:
-            raise LibraryError(f"loan limit of {self.policy.max_loans} reached")
+        limit = self._policy_for(member_id).max_loans
+        if open_loans >= limit:
+            raise LibraryError(f"loan limit of {limit} reached")
         if copy["status"] not in (CopyStatus.AVAILABLE, CopyStatus.ON_HOLD):
             raise LibraryError(f"this copy is not available ({copy['status']})")
         hold = self.repo.one(
@@ -211,6 +220,15 @@ class LibraryService:
                 for r in rows]
 
     # ---- helpers ----------------------------------------------------
+    def _policy_for(self, member_id: int) -> LoanPolicy:
+        return POLICIES[MemberType(self._member(member_id)["type"])]
+
+    def _member_type(self, text: str) -> MemberType:
+        try:
+            return MemberType(text.strip().upper())
+        except ValueError:
+            raise LibraryError("member type must be STANDARD or STUDENT") from None
+
     def _member(self, member_id: int):
         row = self.repo.one("SELECT * FROM member WHERE id = ?", member_id)
         if not row:
@@ -251,7 +269,8 @@ class LibraryService:
     def _close_loan(self, loan, today: date) -> int:
         if today < date.fromisoformat(loan["loaned_on"]):
             raise LibraryError("the date is before the loan date")
-        fine = self.policy.fine(date.fromisoformat(loan["due_on"]), today)
+        policy = self._policy_for(loan["member_id"])
+        fine = policy.fine(date.fromisoformat(loan["due_on"]), today)
         self.repo.run("UPDATE loan SET returned_on = ? WHERE id = ?", today.isoformat(), loan["id"])
         if fine:
             self.repo.run(
