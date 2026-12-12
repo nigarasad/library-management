@@ -1,0 +1,1 @@
+"""Community library management system."""
