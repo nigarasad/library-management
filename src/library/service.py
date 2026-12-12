@@ -66,6 +66,8 @@ class LibraryService:
             "SELECT COUNT(*) FROM loan WHERE member_id = ? AND returned_on IS NULL", member_id)[0]
         if open_loans >= self.policy.max_loans:
             raise LibraryError(f"loan limit of {self.policy.max_loans} reached")
+        if copy["status"] not in (CopyStatus.AVAILABLE, CopyStatus.ON_HOLD):
+            raise LibraryError(f"this copy is not available ({copy['status']})")
         hold = self.repo.one(
             "SELECT * FROM reservation WHERE copy_id = ? AND status = 'READY'", copy_id)
         if copy["status"] == CopyStatus.ON_HOLD and (not hold or hold["member_id"] != member_id):
