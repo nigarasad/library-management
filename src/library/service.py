@@ -119,6 +119,10 @@ class LibraryService:
                 "SELECT 1 FROM reservation WHERE member_id = ? AND isbn = ?"
                 " AND status IN ('WAITING','READY')", member_id, isbn):
             raise LibraryError("this member has already reserved the title")
+        if self.repo.one(
+                "SELECT 1 FROM loan l JOIN copy c ON c.id = l.copy_id"
+                " WHERE l.member_id = ? AND c.isbn = ? AND l.returned_on IS NULL", member_id, isbn):
+            raise LibraryError("this member already has a copy on loan")
         with self.repo.transaction():
             self.repo.run(
                 "INSERT INTO reservation(isbn, member_id, status) VALUES (?, ?, 'WAITING')",
