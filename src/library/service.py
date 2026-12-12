@@ -69,14 +69,22 @@ class LibraryService:
             "SELECT * FROM reservation WHERE copy_id = ? AND status = 'READY'", copy_id)
         if copy["status"] == CopyStatus.ON_HOLD and (not hold or hold["member_id"] != member_id):
             raise LibraryError("this copy is on hold for another member")
+        # A READY hold on another copy of the same title is satisfied by this loan.
+        other = self.repo.one(
+            "SELECT * FROM reservation WHERE member_id = ? AND isbn = ? AND status = 'READY'",
+            member_id, copy["isbn"])
         due = self.policy.due_date(today)
         with self.repo.transaction():
             self._set_status(copy_id, CopyStatus.ON_LOAN)
             self.repo.run(
                 "INSERT INTO loan(copy_id, member_id, loaned_on, due_on) VALUES (?, ?, ?, ?)",
                 copy_id, member_id, today.isoformat(), due.isoformat())
-            if hold:
-                self.repo.run("UPDATE reservation SET status = 'FULFILLED' WHERE id = ?", hold["id"])
+            if other:
+                self.repo.run("UPDATE reservation SET status = 'FULFILLED' WHERE id = ?",
+                              other["id"])
+                if other["copy_id"] != copy_id:
+                    self._set_status(other["copy_id"], CopyStatus.AVAILABLE)
+                    self._offer_to_queue(other["copy_id"], today)
         return due
 
     def return_copy(self, copy_id: int, today: date) -> int:
