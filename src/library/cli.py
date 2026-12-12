@@ -69,6 +69,7 @@ def execute(lib: LibraryService, a: argparse.Namespace, today: date) -> str:
     if c == "add-member":
         return f"Member number: {lib.register_member(a.name, a.email)}"
     if c == "search":
+        lib.expire_holds(today)
         rows = lib.search(a.text)
         return "\n".join(
             f"{r['isbn']} | {r['title']} | {r['author']} | {r['available']} of {r['total']} available"
@@ -96,8 +97,9 @@ def execute(lib: LibraryService, a: argparse.Namespace, today: date) -> str:
         lib.mark_found(a.copy_id, today)
         return "Marked as found"
     if c == "withdraw":
-        lib.withdraw(a.copy_id)
+        lib.withdraw(a.copy_id, today)
         return "Withdrawn"
+    lib.expire_holds(today)
     rows = lib.overdue(today)
     return "\n".join(
         f"member {r['member_id']} {r['name']} | {r['title']} (copy {r['copy_id']})"

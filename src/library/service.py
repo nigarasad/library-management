@@ -26,6 +26,7 @@ class LibraryService:
             return [self._new_copy(isbn) for _ in range(copies)]
 
     def add_copy(self, isbn: str, today: date) -> int:
+        self.expire_holds(today)
         self._book(isbn)
         with self.repo.transaction():
             copy_id = self._new_copy(isbn)
@@ -181,13 +182,15 @@ class LibraryService:
             self._set_status(copy_id, CopyStatus.LOST)
 
     def mark_found(self, copy_id: int, today: date) -> None:
+        self.expire_holds(today)
         if self._copy(copy_id)["status"] != CopyStatus.LOST:
             raise LibraryError("this copy is not marked as lost")
         with self.repo.transaction():
             self._set_status(copy_id, CopyStatus.AVAILABLE)
             self._offer_to_queue(copy_id, today)
 
-    def withdraw(self, copy_id: int) -> None:
+    def withdraw(self, copy_id: int, today: date) -> None:
+        self.expire_holds(today)
         self._copy(copy_id)
         with self.repo.transaction():
             self._set_status(copy_id, CopyStatus.WITHDRAWN)
