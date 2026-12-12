@@ -1,0 +1,23 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : lost / found / withdraw copy
+C -> S : mark_lost() / mark_found() / withdraw()
+S -> R : read copy
+alt transition not allowed
+  S --> C : LibraryError
+else lost
+  S -> R : close loan and add fine, requeue holder, set LOST
+else found
+  S -> R : set AVAILABLE, offer to queue
+else withdraw
+  S -> R : set WITHDRAWN
+end
+C --> L : result
+@enduml

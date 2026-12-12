@@ -1,0 +1,16 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+participant "Any copy command" as C
+participant LibraryService as S
+participant Repository as R
+C -> S : expire_holds(today)
+S -> R : READY reservations past collect-by date
+loop each expired hold
+  S -> R : set EXPIRED, free the copy
+  opt another member waiting
+    S -> R : hold copy for next member
+  end
+end
+@enduml

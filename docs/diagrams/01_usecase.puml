@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+left to right direction
+actor Librarian as L
+actor "Time" as T
+rectangle "Library Management System" {
+  usecase "UC01 Add title or copy" as U1
+  usecase "UC02 Register member" as U2
+  usecase "UC03 Search catalogue" as U3
+  usecase "UC04 Borrow copy" as U4
+  usecase "UC05 Return copy" as U5
+  usecase "UC06 Renew loan" as U6
+  usecase "UC07 Reserve title" as U7
+  usecase "UC08 Cancel reservation" as U8
+  usecase "UC09 Pay fine" as U9
+  usecase "UC10 Manage lost or withdrawn copy" as U10
+  usecase "UC11 View overdue report" as U11
+  usecase "UC12 Expire holds" as U12
+  usecase "UC13 Change member type" as U13
+}
+L -- U1
+L -- U2
+L -- U3
+L -- U4
+L -- U5
+L -- U6
+L -- U7
+L -- U8
+L -- U9
+L -- U10
+L -- U11
+L -- U13
+T -- U12
+@enduml

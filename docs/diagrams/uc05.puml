@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : return copy
+C -> S : return_copy(copy, today)
+S -> R : find open loan
+alt no open loan
+  S --> C : LibraryError
+else loan found
+  S -> R : read member type
+  S -> P : fine(due, today)
+  S -> R : close loan, add fine, set AVAILABLE
+  opt a member is waiting
+    S -> R : set ON_HOLD, reservation READY
+  end
+  S --> C : fine
+end
+C --> L : result
+@enduml

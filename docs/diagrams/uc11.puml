@@ -1,0 +1,16 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : overdue
+C -> S : overdue(today)
+S -> R : open loans with due date before today
+R --> S : rows without e-mail
+S --> C : rows with days late
+C --> L : report
+@enduml

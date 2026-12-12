@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : cancel member isbn
+C -> S : cancel_reservation()
+S -> R : find active reservation
+alt none
+  S --> C : LibraryError
+else found
+  S -> R : set CANCELLED
+  opt it was READY
+    S -> R : free copy, offer to next member
+  end
+end
+C --> L : result
+@enduml

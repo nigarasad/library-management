@@ -1,0 +1,19 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+[*] --> AVAILABLE : add copy (FR-01)
+AVAILABLE --> ON_LOAN : borrow (FR-04)
+ON_LOAN --> AVAILABLE : return (FR-07)
+AVAILABLE --> ON_HOLD : [queue not empty] offer to first (FR-12)
+ON_HOLD --> ON_LOAN : holder borrows (FR-12)
+ON_HOLD --> AVAILABLE : expire (FR-13), cancel (FR-14),\nholder borrows another copy (FR-12)
+AVAILABLE --> LOST : mark lost (FR-17)
+ON_LOAN --> LOST : mark lost (FR-17)
+ON_HOLD --> LOST : mark lost (FR-17)
+LOST --> AVAILABLE : found (FR-17)
+AVAILABLE --> WITHDRAWN : withdraw (FR-18)
+LOST --> WITHDRAWN : withdraw (FR-18)
+WITHDRAWN --> [*]
+@enduml

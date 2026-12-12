@@ -1,0 +1,66 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+skinparam classAttributeIconSize 0
+package cli <<module>> {
+  class CLI <<functions>> {
+    +main(argv) : int
+    +execute(lib, args, today) : str
+    +build_parser() : Parser
+  }
+  class Parser {
+    +error(message)
+  }
+}
+class LibraryService <<Service layer>> {
+  -repo : Repository
+  -policy : LoanPolicy
+  +add_book() ; +add_copy()
+  +register_member() ; +set_member_type()
+  +search()
+  +borrow() ; +return_copy() ; +renew()
+  +reserve() ; +cancel_reservation() ; +expire_holds()
+  +balance() ; +pay_fine()
+  +mark_lost() ; +mark_found() ; +withdraw()
+  +overdue()
+  -_policy_for(member_id) : LoanPolicy
+  -_offer_to_queue(copy_id, today)
+  -_set_status(copy_id, status)
+}
+class Repository <<Gateway>> {
+  -db : Connection
+  +one() ; +all() ; +run()
+  +transaction()
+  +close()
+  -_migrate()
+}
+class LoanPolicy <<Strategy, dataclass>> {
+  +loan_days ; +max_loans ; +max_renewals
+  +fine_per_day ; +max_fine
+  +block_at_fine ; +hold_days
+  +due_date(start) : date
+  +fine(due, returned) : int
+}
+enum MemberType {
+  STANDARD
+  STUDENT
+}
+enum CopyStatus {
+  AVAILABLE
+  ON_LOAN
+  ON_HOLD
+  LOST
+  WITHDRAWN
+}
+class LibraryError <<exception>>
+CLI ..> LibraryService
+CLI ..> Repository : creates
+CLI +-- Parser
+LibraryService --> "1" Repository
+LibraryService --> "1..*" LoanPolicy : selects by type
+LibraryService ..> MemberType
+LibraryService ..> CopyStatus : check_transition()
+LibraryService ..> LibraryError : raises
+@enduml

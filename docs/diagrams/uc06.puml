@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : renew copy
+C -> S : renew(copy, today)
+S -> R : find open loan, balance, waiting reservations
+S -> P : max_renewals, block_at_fine
+alt overdue, limit reached, fines or reserved
+  S --> C : LibraryError
+else allowed
+  S -> P : due_date(old due date)
+  S -> R : update due date and renewals
+  S --> C : new due date
+end
+C --> L : result
+@enduml

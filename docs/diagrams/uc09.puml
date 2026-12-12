@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : pay member amount
+C -> S : pay_fine()
+S -> R : sum fine entries
+alt amount <= 0 or more than owed
+  S --> C : LibraryError
+else valid
+  S -> R : insert negative fine entry
+  S --> C : remaining balance
+end
+C --> L : result
+@enduml

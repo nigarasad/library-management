@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+package "Presentation" {
+  [cli.py]
+}
+package "Application" {
+  [service.py]
+}
+package "Domain" {
+  [policy.py]
+  [states.py]
+}
+package "Data" {
+  [repository.py]
+}
+database "SQLite file" as DB
+[cli.py] --> [service.py]
+[cli.py] ..> [repository.py] : creates
+[service.py] --> [policy.py]
+[service.py] --> [states.py]
+[service.py] --> [repository.py]
+[repository.py] --> DB
+@enduml

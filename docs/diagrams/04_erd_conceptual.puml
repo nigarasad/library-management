@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+entity Book
+entity Copy
+entity Member
+entity Loan
+entity Reservation
+entity "Fine entry" as F
+Book ||--o{ Copy : has
+Member ||--o{ Loan : makes
+Copy ||--o{ Loan : is lent in
+Member ||--o{ Reservation : places
+Book ||--o{ Reservation : is wanted in
+Copy |o--o{ Reservation : is held for
+Member ||--o{ F : is charged or pays
+Loan |o--o| F : causes
+@enduml

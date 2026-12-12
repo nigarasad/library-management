@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : reserve member isbn
+C -> S : reserve()
+S -> R : check member, title, copies, existing reservation, loans
+alt a copy is free, none in circulation, or duplicate
+  S --> C : LibraryError
+else allowed
+  S -> R : insert reservation WAITING
+  S --> C : queue position
+end
+C --> L : result
+@enduml

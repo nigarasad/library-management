@@ -93,6 +93,7 @@ Python, SQLite, command line, one developer.
 - Should a lost book carry a replacement fee? The price is not recorded yet.
 - Should library closing days be excluded from fines?
 - How long may personal data of inactive members be kept?
+- If the only copy of a reserved title is lost or withdrawn, members stay in the queue until a copy is found or added. Should they be told or removed?
 
 ## Appendix: existing systems analysed
 These were studied from their published documentation, not by hands-on use.
@@ -103,3 +104,5 @@ These were studied from their published documentation, not by hands-on use.
 | **Libib Pro** (hosted lending service; [lending help](https://support.libib.com/libib/website/lending.html), [settings](https://support.libib.com/libib/website/settings.html)) | Check-out and check-in, due dates, holds, patron list, overdue highlighting, e-mail reminders. | Overdue list (FR-16); holds queue; reminders kept as an extension (FR-19). |
 
 Lesson: Koha is very configurable but complex for one small desk, so this system uses a few fixed, clearly stated rules.
+
+**Note on change CR-01:** FR-05 and FR-08 were updated and FR-21 to FR-23 added; see `change-request-CR-01.md`.

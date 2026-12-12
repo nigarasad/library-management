@@ -1,0 +1,60 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+entity book {
+  *isbn : TEXT <<PK>>
+  --
+  *title : TEXT
+  *author : TEXT
+}
+entity copy {
+  *id : INTEGER <<PK>>
+  --
+  *isbn : TEXT <<FK>>
+  *status : TEXT
+}
+entity member {
+  *id : INTEGER <<PK>>
+  --
+  *name : TEXT
+  *email : TEXT <<UNIQUE>>
+  *type : TEXT
+}
+entity loan {
+  *id : INTEGER <<PK>>
+  --
+  *copy_id : INTEGER <<FK>>
+  *member_id : INTEGER <<FK>>
+  *loaned_on : TEXT
+  *due_on : TEXT
+  returned_on : TEXT
+  *renewals : INTEGER
+}
+entity reservation {
+  *id : INTEGER <<PK>>
+  --
+  *isbn : TEXT <<FK>>
+  *member_id : INTEGER <<FK>>
+  *status : TEXT
+  copy_id : INTEGER <<FK>>
+  expires_on : TEXT
+}
+entity fine_entry {
+  *id : INTEGER <<PK>>
+  --
+  *member_id : INTEGER <<FK>>
+  loan_id : INTEGER <<FK>>
+  *amount : INTEGER
+  *created_on : TEXT
+}
+book ||--o{ copy
+member ||--o{ loan
+copy ||--o{ loan
+member ||--o{ reservation
+book ||--o{ reservation
+copy |o--o{ reservation
+member ||--o{ fine_entry
+loan |o--o| fine_entry
+@enduml

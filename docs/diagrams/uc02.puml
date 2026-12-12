@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : add-member name e-mail [--type]
+C -> S : register_member()
+S -> R : find e-mail
+alt e-mail free and data valid
+  S -> R : insert member
+  S --> C : member number
+else invalid or duplicate
+  S --> C : LibraryError
+end
+C --> L : result
+@enduml

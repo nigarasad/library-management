@@ -1,0 +1,17 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : search text
+C -> S : expire_holds(today)
+C -> S : search(text)
+S -> R : query titles and count copies
+R --> S : rows
+S --> C : list
+C --> L : titles and availability
+@enduml

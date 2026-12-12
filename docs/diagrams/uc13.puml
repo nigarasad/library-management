@@ -1,0 +1,18 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : set-type member type
+C -> S : set_member_type()
+alt unknown type or member
+  S --> C : LibraryError
+else valid
+  S -> R : update member type
+end
+C --> L : result
+@enduml

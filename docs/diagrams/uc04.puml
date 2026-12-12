@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+hide footbox
+actor Librarian as L
+participant CLI as C
+participant LibraryService as S
+participant LoanPolicy as P
+participant Repository as R
+L -> C : borrow member copy
+C -> S : borrow(member, copy, today)
+S -> S : expire_holds(today)
+S -> R : read member, copy, balance, open loans
+S -> P : max_loans, block_at_fine
+alt blocked, over limit, or copy not available to this member
+  S --> C : LibraryError
+  C --> L : Error: reason
+else allowed
+  S -> P : due_date(today)
+  S -> R : set ON_LOAN, insert loan, fulfil hold (one transaction)
+  S --> C : due date
+  C --> L : Due on ...
+end
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam monochrome false
+hide circle
+class Member {
+  name
+  e-mail
+  type
+}
+class Book {
+  ISBN
+  title
+  author
+}
+class Copy {
+  number
+  status
+}
+class Loan {
+  loan date
+  due date
+  return date
+  renewals
+}
+class Reservation {
+  status
+  collect-by date
+}
+class "Fine entry" as F {
+  amount
+  date
+}
+Book "1" -- "0..*" Copy : has
+Member "1" -- "0..*" Loan : makes
+Copy "1" -- "0..*" Loan : is lent in
+Member "1" -- "0..*" Reservation : places
+Book "1" -- "0..*" Reservation : is wanted in
+Copy "0..1" -- "0..*" Reservation : is held for
+Member "1" -- "0..*" F : is charged or pays
+Loan "0..1" -- "0..1" F : causes
+@enduml
