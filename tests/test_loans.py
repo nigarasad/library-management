@@ -172,7 +172,7 @@ def test_lost_found_withdraw(shelf):
           f"{status(shelf)} {shelf.balance(1)}")
     shelf.mark_found(1, day(16))
     check("TC-49", "FR-17", "State transition testing", "lost copy found", "AVAILABLE", status(shelf))
-    shelf.withdraw(1)
+    shelf.withdraw(1, day(16))
     check("TC-50", "FR-18", "State transition testing", "available copy withdrawn", "WITHDRAWN",
           status(shelf))
 
@@ -180,7 +180,7 @@ def test_lost_found_withdraw(shelf):
 def test_rejected_operation_changes_nothing(shelf):
     before = list(shelf.repo.db.iterdump())
     outcome(lambda: shelf.borrow(99, 1, day(0)))
-    outcome(lambda: shelf.withdraw(99))
+    outcome(lambda: shelf.withdraw(99, day(0)))
     check("TC-51", "NFR-02", "Equivalence partitioning", "database compared after rejected commands",
           True, before == list(shelf.repo.db.iterdump()))
 
