@@ -25,10 +25,10 @@ The system is a command-line application used at the library desk by one librari
 | FR-02 | The system shall let the librarian register a member with a name and a unique e-mail address. | Must |
 | FR-03 | The system shall search titles by part of the title, author or ISBN and show how many copies are available. | Must |
 | FR-04 | The system shall lend an available copy to a member for 14 days. | Must |
-| FR-05 | The system shall refuse a loan that would exceed the member's loan limit (3 loans). | Must |
+| FR-05 | The system shall refuse a loan that would exceed the member's loan limit (Standard: 3 loans; see FR-22). | Must |
 | FR-06 | The system shall refuse a loan or renewal when the member's unpaid fines are 5.00 AZN or more. | Must |
 | FR-07 | The system shall record the return of a copy. | Must |
-| FR-08 | The system shall charge 0.20 AZN for each day a copy is returned late, at most 10.00 AZN per loan. | Must |
+| FR-08 | The system shall charge a fine for each day a copy is returned late (Standard: 0.20 AZN; see FR-22), at most 10.00 AZN per loan. | Must |
 | FR-09 | The system shall let a member renew a loan at most 2 times; each renewal adds 14 days to the due date. | Must |
 | FR-10 | The system shall refuse to renew an overdue loan or a loan of a title that another member has reserved. | Must |
 | FR-11 | The system shall let a member reserve a title only when no copy is available, and keep reservations in first-come, first-served order. | Must |
@@ -41,6 +41,9 @@ The system is a command-line application used at the library desk by one librari
 | FR-18 | The system shall let the librarian withdraw a copy that is available or lost. | Could |
 | FR-19 | The system could send an e-mail when a hold is ready or a loan is nearly due. | Could |
 | FR-20 | The system will not take card or online payments in this version. | Won't |
+| FR-21 | The system shall give each member a type, Standard (default) or Student. (CR-01) | Must |
+| FR-22 | The system shall apply to Student members a limit of 5 loans and a fine of 0.10 AZN per late day. (CR-01) | Must |
+| FR-23 | The system shall let the librarian change a member's type. (CR-01) | Should |
 
 ## 5. Acceptance criteria (all Must requirements)
 | Req | Given / When / Then |
@@ -58,6 +61,8 @@ The system is a command-line application used at the library desk by one librari
 | FR-11 | Given an available copy, reserving is rejected. Given none, members A then B are queued in that order. |
 | FR-12 | Given a queue A, B, when a copy is returned, then it is On hold for A and B cannot borrow it. |
 | FR-15 | Given fines of 2.00, paying 0.50 leaves 1.50. Paying 0, a negative amount or more than is owed is rejected. |
+| FR-21 | Given no type at registration, then the member is Standard. An unknown type is rejected. |
+| FR-22 | Given a Student with 4 loans, a 5th is allowed and a 6th rejected. 3 days late costs 0.30. |
 
 ## 6. Non-functional requirements
 | ID | Category | Requirement (measurable) | Priority |
