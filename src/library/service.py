@@ -52,14 +52,14 @@ class LibraryService:
 
     def search(self, text: str) -> list[dict]:
         escaped = text.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        like = f"%{escaped}%"
+        like = f"%{escaped.casefold()}%"
         rows = self.repo.all(
             "SELECT b.isbn, b.title, b.author,"
             " COALESCE(SUM(c.status = 'AVAILABLE'), 0) AS available,"
             " COALESCE(SUM(c.status <> 'WITHDRAWN'), 0) AS total"
             " FROM book b LEFT JOIN copy c ON c.isbn = b.isbn"
-            " WHERE b.title LIKE ? ESCAPE '\\' OR b.author LIKE ? ESCAPE '\\'"
-            " OR b.isbn LIKE ? ESCAPE '\\'"
+            " WHERE fold(b.title) LIKE ? ESCAPE '\\' OR fold(b.author) LIKE ? ESCAPE '\\'"
+            " OR fold(b.isbn) LIKE ? ESCAPE '\\'"
             " GROUP BY b.isbn ORDER BY b.title",
             like, like, like)
         return [dict(r) for r in rows]

@@ -215,3 +215,9 @@ def test_held_copy_can_be_reported_lost(shelf):
     waiting = shelf.repo.one("SELECT status FROM reservation WHERE member_id = 2")[0]
     check("TC-69", "FR-17", "State transition testing", "held copy marked lost; reservation status",
           "accepted WAITING", f"{result} {waiting}")
+
+
+def test_search_non_english_letters(lib):
+    lib.add_book("1", "Əli və Nino", "Qurban Səid")
+    check("TC-70", "FR-03", "Equivalence partitioning", "search 'əli' for title 'Əli və Nino'",
+          1, len(lib.search("əli")))

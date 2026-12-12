@@ -51,6 +51,8 @@ class Repository:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
+        # SQLite's LIKE ignores case only for English letters, so fold in Python.
+        self.db.create_function("fold", 1, str.casefold, deterministic=True)
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(SCHEMA)
         self._migrate()
