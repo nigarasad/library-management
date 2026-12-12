@@ -24,8 +24,15 @@ def to_qepik(text: str) -> int:
         raise LibraryError(f"not a valid amount: {text}") from None
 
 
+class Parser(argparse.ArgumentParser):
+    """Report bad input like every other rejected command."""
+
+    def error(self, message):
+        self.exit(1, f"Error: {message}\n")
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="library")
+    p = Parser(prog="library")
     p.add_argument("--db", default="library.db", help="database file")
     p.add_argument("--date", type=date.fromisoformat, help="pretend today is YYYY-MM-DD")
     sub = p.add_subparsers(dest="command", required=True)
