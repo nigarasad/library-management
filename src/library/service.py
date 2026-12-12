@@ -126,6 +126,9 @@ class LibraryService:
         self._book(isbn)
         if self.repo.one("SELECT 1 FROM copy WHERE isbn = ? AND status = 'AVAILABLE'", isbn):
             raise LibraryError("a copy is available; borrow it instead")
+        if not self.repo.one(
+                "SELECT 1 FROM copy WHERE isbn = ? AND status IN ('ON_LOAN','ON_HOLD')", isbn):
+            raise LibraryError("the library has no copy of this title in circulation")
         if self.repo.one(
                 "SELECT 1 FROM reservation WHERE member_id = ? AND isbn = ?"
                 " AND status IN ('WAITING','READY')", member_id, isbn):
