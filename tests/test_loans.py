@@ -183,3 +183,25 @@ def test_rejected_operation_changes_nothing(shelf):
     outcome(lambda: shelf.withdraw(99))
     check("TC-51", "NFR-02", "Equivalence partitioning", "database compared after rejected commands",
           True, before == list(shelf.repo.db.iterdump()))
+
+
+def test_expired_hold_processed_before_withdraw(shelf):
+    shelf.borrow(1, 1, day(0))
+    shelf.reserve(2, "111", day(0))
+    shelf.return_copy(1, day(1))
+    check("TC-58", "FR-13", "State transition testing", "withdraw on day 10, hold expired on day 4",
+          "accepted", outcome(lambda: shelf.withdraw(1, day(10))))
+
+
+def test_borrow_message_for_copy_on_loan(shelf):
+    shelf.borrow(1, 1, day(0))
+    check("TC-59", "NFR-04", "Equivalence partitioning", "borrow a copy that is already on loan",
+          "rejected: this copy is not available (ON_LOAN)",
+          outcome(lambda: shelf.borrow(2, 1, day(0))))
+
+
+def test_reserve_title_with_no_usable_copy(shelf):
+    shelf.withdraw(1, day(0))
+    check("TC-60", "FR-11", "Equivalence partitioning", "reserve title whose only copy is withdrawn",
+          "rejected: the library has no copy of this title in circulation",
+          outcome(lambda: shelf.reserve(2, "111", day(0))))
